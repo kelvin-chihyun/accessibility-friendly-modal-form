@@ -1,5 +1,6 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import { useModal } from "../contexts/ModalContext";
+import Toast from "./Toast";
 
 const containerStyle: React.CSSProperties = {
   padding: "40px",
@@ -24,15 +25,14 @@ const buttonStyle: React.CSSProperties = {
 
 const ModalFormPage = React.memo(() => {
   const { openModal } = useModal();
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
 
   const handleOpenModal = useCallback(async () => {
     const result = await openModal();
     if (result) {
-      alert(
-        `제출 완료!\n이름: ${result.name}\n이메일: ${result.email}\nFE 경력: ${result.experience}\nGitHub: ${result.githubUrl}`
-      );
-    } else {
-      alert("취소되었습니다.");
+      setToastMessage(`🎉 ${result.name}님의 신청서가 성공적으로 제출되었습니다!`);
+      setShowToast(true);
     }
   }, [openModal]);
 
@@ -41,6 +41,13 @@ const ModalFormPage = React.memo(() => {
       <button onClick={handleOpenModal} style={buttonStyle}>
         🚀 신청 폼 작성하기
       </button>
+      
+      <Toast
+        message={toastMessage}
+        isVisible={showToast}
+        onClose={() => setShowToast(false)}
+        type="success"
+      />
     </div>
   );
 });

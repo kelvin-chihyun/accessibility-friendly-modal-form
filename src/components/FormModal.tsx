@@ -1,7 +1,8 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import { useFormData } from "../hooks/useFormData";
 import { useFormValidation } from "../hooks/useFormValidation";
 import { useFocusManagement } from "../hooks/useFocusManagement";
+import AlertDialog from "./AlertDialog";
 import type { FormModalProps } from "../types";
 
 // 스타일 객체들을 컴포넌트 외부로 이동하여 참조 안정성 확보
@@ -84,11 +85,12 @@ const legendStyle: React.CSSProperties = {
 
 const selectStyle: React.CSSProperties = {
   width: "100%",
-  padding: "8px 12px",
-  borderRadius: "4px",
+  padding: "12px 16px",
+  borderRadius: "8px",
   fontSize: "1rem",
   boxSizing: "border-box",
   backgroundColor: "white",
+  cursor: "pointer",
 };
 
 const buttonContainerStyle: React.CSSProperties = {
@@ -124,15 +126,17 @@ const FormModal = React.memo(({ onClose }: FormModalProps) => {
     useFormValidation();
   const { formData, handleInputChange } = useFormData(clearFieldError, errors);
   const { modalRef, titleRef } = useFocusManagement(onClose);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [showSubmitDialog, setShowSubmitDialog] = useState(false);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
       if (validateForm(formData)) {
-        onClose(formData);
+        setShowSubmitDialog(true);
       }
     },
-    [formData, validateForm, onClose]
+    [formData, validateForm]
   );
 
   const handleOverlayClick = useCallback(
@@ -145,8 +149,18 @@ const FormModal = React.memo(({ onClose }: FormModalProps) => {
   );
 
   const handleCancel = useCallback(() => {
+    setShowCancelDialog(true);
+  }, []);
+
+  const handleConfirmCancel = useCallback(() => {
+    setShowCancelDialog(false);
     onClose(null);
   }, [onClose]);
+
+  const handleConfirmSubmit = useCallback(() => {
+    setShowSubmitDialog(false);
+    onClose(formData);
+  }, [onClose, formData]);
 
   const getInputStyle = useCallback(
     (hasError: boolean) => ({
@@ -159,7 +173,7 @@ const FormModal = React.memo(({ onClose }: FormModalProps) => {
   const getSelectStyle = useCallback(
     (hasError: boolean) => ({
       ...selectStyle,
-      border: `1px solid ${hasError ? "#dc2626" : "#d1d5db"}`,
+      border: `2px solid ${hasError ? "#dc2626" : "#d1d5db"}`,
     }),
     []
   );
@@ -235,32 +249,32 @@ const FormModal = React.memo(({ onClose }: FormModalProps) => {
           </div>
 
           <div style={{ marginBottom: "16px" }}>
-            <fieldset style={fieldsetStyle}>
-              <legend style={legendStyle}>FE 경력 연차</legend>
-              <select
-                id="experience"
-                value={formData.experience}
-                onChange={handleInputChange("experience")}
-                aria-invalid={!!errors.experience}
-                aria-describedby={
-                  errors.experience ? "experience-error" : undefined
-                }
-                required
-                style={getSelectStyle(!!errors.experience)}
-              >
-                <option value="" disabled>
-                  선택해주세요
-                </option>
-                <option value="0-3년">0-3년</option>
-                <option value="4-7년">4-7년</option>
-                <option value="8년 이상">8년 이상</option>
-              </select>
-              {errors.experience && (
-                <div id="experience-error" role="alert" style={errorStyle}>
-                  {errors.experience}
-                </div>
-              )}
-            </fieldset>
+            <label htmlFor="experience" style={labelStyle}>
+              FE 경력 연차
+            </label>
+            <select
+              id="experience"
+              value={formData.experience}
+              onChange={handleInputChange("experience")}
+              aria-invalid={!!errors.experience}
+              aria-describedby={
+                errors.experience ? "experience-error" : undefined
+              }
+              required
+              style={getSelectStyle(!!errors.experience)}
+            >
+              <option value="" disabled>
+                선택해주세요
+              </option>
+              <option value="0-3년">0-3년</option>
+              <option value="4-7년">4-7년</option>
+              <option value="8년 이상">8년 이상</option>
+            </select>
+            {errors.experience && (
+              <div id="experience-error" role="alert" style={errorStyle}>
+                {errors.experience}
+              </div>
+            )}
           </div>
 
           <div style={{ marginBottom: "24px" }}>
@@ -301,6 +315,26 @@ const FormModal = React.memo(({ onClose }: FormModalProps) => {
           </div>
         </form>
       </div>
+
+      <AlertDialog
+        isOpen={showCancelDialog}
+        title="작성 취소"
+        message="작성 중인 내용이 삭제됩니다. 정말 취소하시겠습니까?"
+        confirmText="취소하기"
+        cancelText="계속 작성"
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setShowCancelDialog(false)}
+      />
+
+      <AlertDialog
+        isOpen={showSubmitDialog}
+        title="신청서 제출"
+        message="신청서를 제출하시겠습니까? 제출 후에는 수정할 수 없습니다."
+        confirmText="제출하기"
+        cancelText="다시 확인"
+        onConfirm={handleConfirmSubmit}
+        onCancel={() => setShowSubmitDialog(false)}
+      />
     </div>
   );
 });
