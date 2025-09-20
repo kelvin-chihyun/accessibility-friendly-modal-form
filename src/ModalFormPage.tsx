@@ -1,6 +1,10 @@
-const ModalFormPage = () => {
-  /* 여기에 구현해 주세요 */
-  return <div>ModalFormPage</div>;
-};
+import { AppProvider } from "./_provider";
+import ModalFormPage from "./components/ModalFormPage";
 
-export default ModalFormPage;
+const App = () => (
+  <AppProvider>
+    <ModalFormPage />
+  </AppProvider>
+);
+
+export default App;
